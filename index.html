@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark">
+  <title>Snake Cosmos — скачать установщик</title>
+  <meta name="description" content="Snake Cosmos: космическая змейка с неоном, частицами, музыкой и меню. Скачай установщик для Windows 10/11." />
+  <style>
+    /* ========== Космический лендинг (одним файлом, чтобы CSS точно работал) ========== */
+    :root{
+      --bg0:#050712;
+      --bg1:#070a18;
+      --fg:#ecf3ff;
+      --muted:#aab7d6;
+      --muted2:#93a2c7;
+      --card:rgba(255,255,255,.06);
+      --card2:rgba(255,255,255,.10);
+      --border:rgba(255,255,255,.14);
+      --shadow: 0 18px 80px rgba(0,0,0,.55);
+      --r24: 24px;
+      --r18: 18px;
+      --r14: 14px;
+      --glowA: rgba(176,108,255,.60);
+      --glowB: rgba(104,214,255,.48);
+      --btnA: rgba(176,108,255,.92);
+      --btnB: rgba(104,214,255,.80);
+      --warn: rgba(255, 204, 102, .18);
+      --warnBorder: rgba(255, 204, 102, .30);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-synthesis-weight:none;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--fg);
+      background:
+        radial-gradient(1200px 700px at 18% 12%, rgba(176,108,255,.20), transparent 60%),
+        radial-gradient(900px 620px at 86% 28%, rgba(104,214,255,.16), transparent 58%),
+        radial-gradient(900px 700px at 54% 86%, rgba(176,108,255,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      overflow-x:hidden;
+    }
+
+    /* Star layers */
+    .stars, .stars2, .stars3, .nebula{
+      position: fixed;
+      inset: 0;
+      pointer-events:none;
+      z-index:0;
+      transform: translateZ(0);
+    }
+    .nebula{
+      background:
+        radial-gradient(900px 600px at 30% 40%, rgba(176,108,255,.14), transparent 55%),
+        radial-gradient(850px 550px at 70% 55%, rgba(104,214,255,.12), transparent 55%),
+        radial-gradient(800px 500px at 50% 75%, rgba(255,255,255,.06), transparent 60%);
+      filter: blur(0px);
+      opacity:.9;
+      animation: nebula 14s ease-in-out infinite;
+    }
+    @keyframes nebula{
+      0%{ transform: translate3d(0,0,0) scale(1); opacity:.78; }
+      50%{ transform: translate3d(-1.2%, .8%, 0) scale(1.02); opacity:.92; }
+      100%{ transform: translate3d(0,0,0) scale(1); opacity:.78; }
+    }
+
+    .stars{ opacity:.55; animation: drift 120s linear infinite; background-size: 300px 260px;
+      background-image:
+        radial-gradient(1px 1px at 30px 50px, rgba(255,255,255,.85), transparent 2px),
+        radial-gradient(1px 1px at 160px 120px, rgba(255,255,255,.55), transparent 2px),
+        radial-gradient(1px 1px at 220px 70px, rgba(255,255,255,.35), transparent 2px),
+        radial-gradient(1px 1px at 260px 200px, rgba(255,255,255,.65), transparent 2px);
+    }
+    .stars2{ opacity:.30; animation: drift 170s linear infinite reverse; background-size: 280px 240px;
+      background-image:
+        radial-gradient(1px 1px at 60px 90px, rgba(176,108,255,.85), transparent 2px),
+        radial-gradient(1px 1px at 190px 160px, rgba(104,214,255,.75), transparent 2px),
+        radial-gradient(1px 1px at 240px 40px, rgba(255,255,255,.35), transparent 2px);
+    }
+    .stars3{ opacity:.18; animation: drift 220s linear infinite; background-size: 340px 300px;
+      background-image:
+        radial-gradient(2px 2px at 90px 120px, rgba(255,255,255,.35), transparent 3px),
+        radial-gradient(2px 2px at 260px 80px, rgba(255,255,255,.28), transparent 3px);
+    }
+    @keyframes drift{
+      from{ transform: translate3d(0,0,0); }
+      to{ transform: translate3d(-900px, -520px, 0); }
+    }
+
+    .wrap{
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 26px 16px 54px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Top nav */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+      padding: 10px 8px 18px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      text-decoration:none; color:var(--fg);
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .logo{
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(176,108,255,.95), rgba(104,214,255,.75));
+      box-shadow: 0 12px 35px rgba(176,108,255,.22), 0 12px 45px rgba(104,214,255,.14);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.55), transparent 45%);
+      transform: rotate(18deg);
+      opacity:.8;
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Hero */
+    .hero{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px){
+      .hero{ grid-template-columns: 1fr; }
+    }
+
+    .panel{
+      border-radius: var(--r24);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.045));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .heroMain{
+      padding: 28px 26px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .heroMain:after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:
+        radial-gradient(circle at 28% 40%, rgba(176,108,255,.20), transparent 55%),
+        radial-gradient(circle at 78% 35%, rgba(104,214,255,.14), transparent 55%);
+      filter: blur(6px);
+      transform: rotate(8deg);
+      opacity:.8;
+    }
+    .heroMain > *{ position:relative; z-index:1; }
+
+    h1{
+      margin: 10px 0 8px;
+      font-size: clamp(38px, 5vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -1px;
+      text-shadow: 0 0 18px rgba(176,108,255,.22), 0 0 22px rgba(104,214,255,.14);
+    }
+    .subtitle{
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 70ch;
+    }
+
+    .cta{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 12px;
+      align-items:center;
+      margin: 16px 0 12px;
+    }
+
+    .btn{
+      cursor:pointer;
+      user-select:none;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 900;
+      letter-spacing:.2px;
+      background: rgba(255,255,255,.06);
+      color: var(--fg);
+      transition: transform .12s ease, filter .12s ease, border-color .12s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      min-height: 46px;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(1.06); border-color: rgba(255,255,255,.26); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+
+    .primary{
+      border-color: rgba(176,108,255,.38);
+      background: linear-gradient(135deg, var(--btnA), var(--btnB));
+      box-shadow: 0 12px 40px rgba(176,108,255,.22), 0 12px 50px rgba(104,214,255,.14);
+    }
+    .ghost{ background: rgba(255,255,255,.04); }
+
+    .chipRow{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 10px;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.14);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .dot{
+      width: 8px; height: 8px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(176,108,255,1), rgba(104,214,255,1));
+      box-shadow: 0 0 18px rgba(176,108,255,.35);
+    }
+
+    /* Side card */
+    .heroSide{
+      padding: 18px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+    }
+    .spec{
+      padding: 14px 14px;
+      border-radius: var(--r18);
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+    .k{ color: var(--muted2); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; }
+    .v{ margin-top: 5px; font-weight: 900; }
+    code.inline{
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: rgba(0,0,0,.20);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    /* Sections */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .section{
+      padding: 18px 18px;
+    }
+    .section h2{
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing:-.2px;
+    }
+    .section p{ margin: 8px 0; color: var(--muted); }
+    .steps{
+      margin: 0;
+      padding-left: 18px;
+    }
+    .steps li{ margin: 8px 0; color: var(--fg); }
+
+    details{
+      margin-top: 10px;
+      border-radius: 16px;
+      background: var(--warn);
+      border: 1px solid var(--warnBorder);
+      padding: 10px 12px;
+    }
+    summary{
+      cursor:pointer;
+      font-weight: 900;
+      color: var(--fg);
+    }
+    details p{ margin: 10px 0 0; color: var(--muted); }
+
+    .shots{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 900px){
+      .shots{ grid-template-columns: 1fr; }
+    }
+    .shot{
+      height: 160px;
+      border-radius: 20px;
+      border: 1px dashed rgba(255,255,255,.20);
+      background: linear-gradient(180deg, rgba(176,108,255,.11), rgba(104,214,255,.06));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight: 950;
+      letter-spacing:.08em;
+      text-transform: uppercase;
+      color: rgba(236,243,255,.86);
+      position:relative;
+      overflow:hidden;
+    }
+    .shot:before{
+      content:"";
+      position:absolute; inset:-45%;
+      background: radial-gradient(circle, rgba(176,108,255,.22), transparent 55%);
+      filter: blur(10px);
+      animation: floaty 7s ease-in-out infinite;
+    }
+    .shot > span{ position:relative; z-index:1; }
+    @keyframes floaty{
+      0%{ transform: translate(-6%, -2%) }
+      50%{ transform: translate(7%, 5%) }
+      100%{ transform: translate(-6%, -2%) }
+    }
+
+    .footer{
+      margin-top: 18px;
+      display:flex;
+      justify-content:center;
+      gap: 10px;
+      align-items:center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 10px 0;
+    }
+    .footer a{
+      color: var(--fg);
+      text-decoration:none;
+      border-bottom: 1px dotted rgba(255,255,255,.35);
+    }
+    .footer a:hover{ border-bottom-color: rgba(255,255,255,.70); }
+
+    /* Small toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.55);
+      border: 1px solid rgba(255,255,255,.14);
+      color: var(--fg);
+      box-shadow: 0 16px 60px rgba(0,0,0,.50);
+      backdrop-filter: blur(8px);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 10;
+      font-weight: 800;
+    }
+    .toast.show{ opacity:1; transform: translateX(-50%) translateY(-2px); }
+  </style>
+</head>
+<body>
+  <div class="nebula" aria-hidden="true"></div>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="stars2" aria-hidden="true"></div>
+  <div class="stars3" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="#">
+        <span class="logo" aria-hidden="true"></span>
+        <span>Snake Cosmos</span>
+      </a>
+      <span class="tag">Windows 11 • Offline installer</span>
+    </div>
+
+    <section class="hero">
+      <div class="panel heroMain">
+        <h1>Snake Cosmos</h1>
+        <p class="subtitle">
+          Космическая змейка: <b>неон</b>, <b>частицы</b>, <b>музыка</b>, <b>меню</b> и плавные переходы.
+          Скачай установщик и играй без интернета.
+        </p>
+
+        <div class="cta">
+          <a class="btn primary" href="SnakeSetup.exe" download>
+            ⬇ Скачать установщик
+          </a>
+          <button class="btn ghost" id="copyLink">Скопировать ссылку</button>
+        </div>
+
+        <div class="chipRow">
+          <span class="chip"><span class="dot"></span> WASD/Стрелки</span>
+          <span class="chip"><span class="dot"></span> Esc — меню</span>
+          <span class="chip"><span class="dot"></span> F11 — fullscreen</span>
+          <span class="chip"><span class="dot"></span> Windows 10/11 x64</span>
+        </div>
+      </div>
+
+      <aside class="panel heroSide">
+        <div class="spec">
+          <div class="k">Файл</div>
+          <div class="v"><code class="inline">SnakeSetup.exe</code></div>
+        </div>
+        <div class="spec">
+          <div class="k">Установка</div>
+          <div class="v">2–3 клика</div>
+          <p style="margin:8px 0 0;color:var(--muted);">
+            Создаст ярлык, добавит в «Пуск», можно выбрать папку установки.
+          </p>
+        </div>
+        <div class="spec">
+          <div class="k">Что внутри</div>
+          <div class="v">Игра + ассеты</div>
+          <p style="margin:8px 0 0;color:var(--muted);">
+            Не требует Python. Всё уже упаковано.
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid">
+      <div class="panel section">
+        <h2>Как установить</h2>
+        <ol class="steps">
+          <li>Нажми <b>«Скачать установщик»</b>.</li>
+          <li>Открой файл и следуй шагам установщика.</li>
+          <li>Запусти игру из «Пуск» или ярлыком на рабочем столе (если выберешь).</li>
+        </ol>
+
+        <details>
+          <summary>Если Windows показывает SmartScreen</summary>
+          <p>
+            Иногда Windows предупреждает про приложения без цифровой подписи.
+            Нажми <b>«Подробнее» → «Выполнить в любом случае»</b>.
+          </p>
+        </details>
+      </div>
+
+      <div class="panel section">
+        <h2>Скриншоты</h2>
+        <p>Хочешь — я добавлю сюда реальные скриншоты игры. Пока стоят плейсхолдеры.</p>
+        <div class="shots">
+          <div class="shot"><span>Меню</span></div>
+          <div class="shot"><span>Игра</span></div>
+          <div class="shot"><span>Настройки</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>© Snake Cosmos</span>
+      <span style="opacity:.7">•</span>
+      <a href="#" id="showPath">Подсказка по файлам</a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Готово</div>
+
+  <script>
+    const toast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove('show'), 1400);
+    };
+
+    document.getElementById('copyLink')?.addEventListener('click', async () => {
+      const url = new URL('SnakeSetup.exe', window.location.href).toString();
+      try {
+        await navigator.clipboard.writeText(url);
+        toast('✅ Ссылка скопирована');
+      } catch (e) {
+        prompt('Скопируй ссылку вручную:', url);
+      }
+    });
+
+    document.getElementById('showPath')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      toast('Файл SnakeSetup.exe должен лежать рядом с index.html');
+    });
+  </script>
+</body>
+</html>
